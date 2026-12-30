@@ -1,0 +1,8 @@
+{
+  "latestVersion": "1.0.0",
+  "latestBuild": 1,
+  "downloadUrl": "https://touatsliman.github.io/docvault-reader-site/#plans",
+  "releaseNotes": "Initial release of DocVault Reader: PDF, DOCX, PPTX, XLSX, CSV, MD, TXT offline with ZIP-bomb/XXE guards and EN/FR/AR RTL.",
+  "forceUpdate": false,
+  "publishedAt": "2026-12-30"
+}

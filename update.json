@@ -1,8 +1,8 @@
 {
-  "latestVersion": "1.0.0",
-  "latestBuild": 1,
-  "downloadUrl": "https://touatsliman.github.io/docvault-reader-site/#plans",
-  "releaseNotes": "Initial release of DocVault Reader: PDF, DOCX, PPTX, XLSX, CSV, MD, TXT offline with ZIP-bomb/XXE guards and EN/FR/AR RTL.",
+  "latestVersion": "1.1.0",
+  "latestBuild": 2,
+  "downloadUrl": "https://drive.google.com/uc?export=download&id=1Uhjw5n7j10iOGDEcU9QFDBY9Dxt_vSD0",
+  "releaseNotes": "v1.1.0: Proportional PowerPoint viewer (colors, gradients, shapes) + free full-screen Play slideshow, Pro offline Modify editors (TXT, MD, XLSX/CSV, DOCX, PPTX, PDF), and Pro Search Engine (BM25/TF-IDF, inverted index, whitelist & stop-words).",
   "forceUpdate": false,
   "publishedAt": "2026-12-30"
 }

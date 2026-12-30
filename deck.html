@@ -1,178 +1,270 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>DocVault Reader — Interactive Slide Deck (PPTX)</title>
+  <meta name="theme-color" content="#141111" />
+  <title>DocVault Reader — Slides (PPTX)</title>
   <style>
     :root {
       --bg: #141111;
-      --surface: #1F1919;
-      --accent: #F87171;
-      --accent-dark: #B91C1C;
-      --text: #F8F5F5;
-      --muted: #B8A5A5;
+      --surface: #201919;
+      --border: #3b2c2c;
+      --accent: #f87171;
+      --accent-dark: #b91c1c;
+      --text: #f8f5f5;
+      --muted: #b8a5a5;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg); color: var(--text); display: flex; flex-direction: column;
+      margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
     }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 16px 16px 56px; }
     header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 18px; border-bottom: 1px solid rgba(255,255,255,.08); flex-wrap: wrap;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; }
-    .brand img { width: 32px; height: 32px; border-radius: 8px; }
-    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 850; font-size: 1.05rem; }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; }
+    .hright { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .langs {
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px; gap: 2px;
+    }
+    .langs button {
+      border: 0; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px; cursor: pointer; font-family: inherit;
+    }
+    .langs button.active { background: var(--accent); color: #051618; }
     .btn {
-      border: 1px solid rgba(255,255,255,.16); background: var(--surface); color: var(--text);
-      padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 700;
-      text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 11px; font-size: 13px; font-weight: 700;
+      text-decoration: none; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); cursor: pointer; font-family: inherit;
     }
+    .btn:hover { border-color: var(--accent); }
     .btn.primary { background: var(--accent); color: #051618; border-color: transparent; font-weight: 800; }
-    main {
-      flex: 1; display: grid; place-items: center; padding: 18px;
-    }
+    .btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+
+    /* Live Deck Stage (RIGHT ON TOP!) */
+    .deck-top { margin-top: 16px; }
     .stage {
-      width: min(980px, 100%);
-      aspect-ratio: 16 / 9;
-      min-height: 390px;
-      background: var(--surface);
-      border: 1px solid rgba(255,255,255,.12);
-      border-top: 6px solid var(--accent);
-      border-radius: 20px;
-      padding: clamp(20px, 4vw, 48px);
+      width: 100%; aspect-ratio: 16 / 9; min-height: 360px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-top: 5px solid var(--accent); border-radius: 18px;
+      padding: clamp(18px, 3.6vw, 40px);
       display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: 0 24px 60px rgba(0,0,0,.45);
-      position: relative;
-      overflow: hidden;
-      touch-action: pan-y;
+      box-shadow: 0 20px 50px rgba(0,0,0,.42); touch-action: pan-y;
     }
-    .kicker { font-size: 12px; font-weight: 800; letter-spacing: .1em; color: var(--accent); text-transform: uppercase; }
-    .slide-title { font-size: clamp(1.55rem, 4vw, 2.75rem); font-weight: 900; margin: 10px 0 0; line-height: 1.12; letter-spacing: -.02em; }
-    .subtitle { color: var(--muted); font-size: clamp(.98rem, 2vw, 1.25rem); margin-top: 10px; max-width: 720px; line-height: 1.45; }
-    .cover-head { display: flex; align-items: center; gap: 18px; margin-bottom: 12px; }
-    .cover-head img { width: clamp(54px, 8vw, 84px); height: clamp(54px, 8vw, 84px); border-radius: 20px; }
-    .bullets { display: grid; gap: 11px; margin: 18px 0 6px; }
+    .kicker { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--accent); }
+    .slide-title { font-size: clamp(1.38rem, 3.4vw, 2.35rem); font-weight: 900; margin: 6px 0 0; line-height: 1.18; }
+    .subtitle { color: var(--muted); font-size: clamp(.94rem, 1.8vw, 1.18rem); margin: 8px 0 0; line-height: 1.48; }
+    .cover-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+    .cover-head img { width: clamp(50px, 7vw, 76px); height: clamp(50px, 7vw, 76px); border-radius: 16px; flex-shrink: 0; }
+    .bullets { display: grid; gap: 9px; margin: 14px 0 4px; }
     .bullet {
-      background: rgba(0,0,0,.22); border-left: 4px solid var(--accent);
-      padding: 13px 16px; border-radius: 12px; font-size: clamp(.92rem, 1.6vw, 1.12rem); line-height: 1.4;
+      background: rgba(0,0,0,.22); border-inline-start: 4px solid var(--accent);
+      padding: 11px 14px; border-radius: 11px; font-size: clamp(.88rem, 1.5vw, 1.05rem); line-height: 1.42;
     }
-    table { width: 100%; border-collapse: separate; border-spacing: 0 7px; margin-top: 12px; }
-    th { background: var(--accent-dark); color: #fff; text-align: left; padding: 11px 14px; font-size: 13px; }
-    th:first-child { border-radius: 10px 0 0 10px; } th:last-child { border-radius: 0 10px 10px 0; text-align: center; }
-    td { background: rgba(0,0,0,.22); padding: 11px 14px; font-size: clamp(.86rem, 1.4vw, 1rem); }
-    td:first-child { border-radius: 10px 0 0 10px; } td:last-child { border-radius: 0 10px 10px 0; text-align: center; color: var(--accent); font-weight: 800; }
-    td:nth-child(2), th:nth-child(2) { text-align: center; }
-    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
-    .plan {
-      background: rgba(0,0,0,.24); border: 1px solid rgba(255,255,255,.12);
-      border-radius: 14px; padding: 18px 12px; text-align: center;
+    table.cmp { width: 100%; border-collapse: separate; border-spacing: 0 6px; margin-top: 10px; }
+    table.cmp th { background: var(--accent-dark); color: #fff; text-align: start; padding: 9px 12px; font-size: 12.5px; }
+    table.cmp th:nth-child(2), table.cmp th:nth-child(3), table.cmp td:nth-child(2), table.cmp td:nth-child(3) { text-align: center; }
+    table.cmp td { background: rgba(0,0,0,.22); padding: 9px 12px; font-size: clamp(.84rem, 1.35vw, .96rem); }
+    table.cmp td:nth-child(3) { color: var(--accent); font-weight: 800; }
+    .plans-mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; }
+    .plan-mini {
+      background: rgba(0,0,0,.24); border: 1px solid var(--border); border-radius: 13px; padding: 14px 10px; text-align: center;
     }
-    .plan.best { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .plan .pn { font-size: 12px; font-weight: 800; color: var(--accent); text-transform: uppercase; }
-    .plan .pp { font-size: 1.4rem; font-weight: 900; margin: 6px 0 2px; }
-    .plan .pd { font-size: 12px; color: var(--muted); }
-    .cta {
+    .plan-mini.best { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .plan-mini .pn { font-size: 11.5px; font-weight: 800; color: var(--accent); }
+    .plan-mini .pp { font-size: 1.2rem; font-weight: 900; margin: 4px 0 2px; direction: ltr; unicode-bidi: isolate; }
+    .plan-mini .pd { font-size: 11px; color: var(--muted); }
+    .cta-box {
       background: var(--accent-dark); border: 1px solid var(--accent);
-      padding: 14px 18px; border-radius: 14px; text-align: center; font-weight: 700; font-size: .95rem;
+      padding: 11px 14px; border-radius: 12px; text-align: center; font-weight: 700; font-size: .9rem;
     }
-    .stage-foot {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 12px; color: var(--muted); padding-top: 12px;
-    }
+    .stage-foot { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); padding-top: 10px; }
     .controls {
-      display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px 16px 24px; flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 10px; flex-wrap: wrap;
     }
-    .dots { display: flex; gap: 7px; }
-    .dot { width: 9px; height: 9px; border-radius: 99px; background: rgba(255,255,255,.22); border: 0; padding: 0; cursor: pointer; }
-    .dot.active { width: 24px; background: var(--accent); }
+    .nav-grp { display: flex; align-items: center; gap: 8px; }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.22); border: 0; padding: 0; cursor: pointer; }
+    .dot.active { width: 22px; background: var(--accent); }
+    .hint { font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 6px; }
+
+    /* Landing sections below live slides */
+    .hero-below { text-align: center; padding: 30px 8px 18px; }
+    .pill {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      border: 1px solid var(--accent); color: var(--accent); font-size: 11.5px; font-weight: 700; margin-bottom: 10px;
+    }
+    .hero-below h1 { font-size: clamp(1.55rem, 4vw, 2.3rem); margin: 0 0 10px; line-height: 1.2; }
+    .hero-below p { max-width: 640px; margin: 0 auto 18px; color: var(--muted); }
+    .sec-title { font-size: 1.2rem; font-weight: 850; margin: 28px 0 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 16px; }
+    .card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .88rem; }
+    .price { font-size: 1.4rem; font-weight: 900; margin: 6px 0; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .best-card { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    ol.how { padding-inline-start: 20px; color: var(--muted); font-size: .92rem; line-height: 1.7; }
+    ol.how strong { color: var(--text); }
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--border); }
+    footer a { color: var(--accent); text-decoration: none; margin: 0 6px; font-weight: 600; }
     @media (max-width: 680px) {
-      .stage { aspect-ratio: auto; min-height: 470px; }
+      .stage { aspect-ratio: auto; min-height: 440px; }
+      .controls { justify-content: center; }
     }
-  </style>
+     .stage { min-height: 460px; }</style>
 </head>
 <body>
-  <header>
-    <a class="brand" href="index.html"><img src="logo.png" alt="" /><span>DocVault Reader</span></a>
-    <div class="actions">
-      <a class="btn" href="index.html">← Back</a>
-      <a class="btn" href="deck.pptx" download>⬇ Download .pptx</a>
-      <a class="btn primary" href="mailto:touat.mustapha001@gmail.com?subject=DocVault%20Reader%20Pro%20License">Order Pro</a>
-    </div>
-  </header>
-
-  <main>
-    <div class="stage" id="stage" aria-live="polite"></div>
-  </main>
-
-  <div class="controls">
-    <button class="btn" id="prevBtn">← Prev</button>
-    <div class="dots" id="dots"></div>
-    <button class="btn" id="nextBtn">Next →</button>
-    <button class="btn" id="fsBtn" title="Fullscreen">⛶</button>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="index.html"><img src="logo.png" alt="DocVault Reader" /><span>DocVault Reader</span></a>
+      <div class="hright">
+        <div class="langs" role="group" aria-label="Language">
+          <button data-lang="ar" class="active">العربية</button>
+          <button data-lang="fr">FR</button>
+          <button data-lang="en">EN</button>
+        </div>
+        <a class="btn sm" id="backBtn" href="index.html"></a>
+        <a class="btn sm primary" id="orderTop" href="#"></a>
+      </div>
+    </header>
+    <section class="deck-top">
+      <div class="stage" id="stage" aria-live="polite"></div>
+      <div class="controls">
+        <div class="nav-grp">
+          <button class="btn sm" id="prevBtn"></button>
+          <div class="dots" id="dots"></div>
+          <button class="btn sm" id="nextBtn"></button>
+        </div>
+        <div class="nav-grp">
+          <button class="btn sm" id="fsBtn"></button>
+          <a class="btn sm primary" id="dlPptx" href="deck.pptx" download></a>
+        </div>
+      </div>
+      <div class="hint" id="slideHint"></div>
+    </section>
   </div>
-
   <script>
-    const DECK = {"name": "DocVault Reader", "tagline": "Offline PDF, Word, Slides & Sheets Reader", "email": "touat.mustapha001@gmail.com", "plans": [["Monthly", "300 DZD", "30-day offline key"], ["Quarterly", "750 DZD", "90-day offline key"], ["Yearly", "2,500 DZD", "365-day offline key"], ["Lifetime", "5,000 DZD", "Pay once, forever"]], "slides": [{"kicker": "ALL-IN-ONE READER  •  v1.0.0", "title": "DocVault Reader", "subtitle": "Read PDF, Word, PowerPoint, Excel, CSV & Markdown — 100% offline.", "bullets": ["Instant cold starts • Zero ads • Zero cloud uploads", "Hardened against ZIP bombs, ZIP-slip & XXE XML attacks", "Full English, French & Arabic (native RTL) interface"], "notes": "Replace 4 bloated, ad-filled viewer apps with one calm private reader."}, {"kicker": "THE PROBLEM", "title": "Why Document Readers Feel Broken", "bullets": ["Pop-up video ads just to open a 2-page contract or lecture PDF", "Slow heavy office suites demanding accounts & cloud uploads", "Weak security on untrusted email/WhatsApp OOXML files", "Harsh bright white screens at night with no dark/sepia mode"], "notes": "Zero banners, zero forced sign-ins, pure local speed."}, {"kicker": "THE SOLUTION", "title": "One Clean Vault for Every Format", "bullets": ["PDF viewer with Light, Sepia, Dark & OLED reading modes", "Reflowable Word (.docx) with headings, styles, lists & tables", "PowerPoint (.pptx) swipeable slides + speaker notes drawer", "Excel (.xlsx) & CSV multi-sheet grid with formula-safe copy"], "notes": "Also handles Markdown, plain text & legacy .doc/.xls/.ppt fallback."}, {"kicker": "BUILT & VERIFIED FEATURES", "title": "Designed for Reading Comfort", "bullets": ["Built-in 5-format sample library so you can test immediately", "Live font-size slider, in-file search & bookmark persistence", "Direct Android 'Open With' support for PDF/DOCX/PPTX/XLSX", "Favorites filter, recent history & 1-tap reader cache clearing"], "notes": "Tested live on Android emulator across all document types."}, {"kicker": "PRIVACY & SECURITY", "title": "Hardened Against Malicious Files", "bullets": ["Magic-byte detection (never trusts file extensions alone)", "Bounded ZIP extraction blocks ZIP-bombs & path traversal", "XXE-safe XML parser rejects DTD / ENTITY declarations", "Opt-in biometric app lock + FLAG_SECURE screenshot shield"], "notes": "Zero camera, location, contacts, SMS or broad storage permissions."}, {"kicker": "FREE VS. PRO", "title": "Read Everything Cleanly. Go Pro for Power.", "table": [["Feature", "Free", "Pro"], ["Open PDF, DOCX, PPTX, XLSX, CSV, MD", "✓", "✓"], ["Zero ads & zero cloud uploads", "✓", "✓"], ["ZIP-bomb, ZIP-slip & XXE protection", "✓", "✓"], ["Dark / Sepia / OLED reading themes", "Included", "✓"], ["Support offline updates & Pro license", "—", "✓"]], "notes": "Direct DV1. offline Ed25519 licensing keeps updates independent."}, {"kicker": "GET STARTED TODAY", "title": "Simple Transparent Pro Plans", "pricing": true, "cta": "Open DocVault Reader → tap Pro → Send Email to Order with your Device Code for a personal DV1. key.", "notes": "No ads, no subscriptions you forget to cancel."}]};
-    let idx = 0;
-    const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const DATA = {"name": "DocVault Reader", "email": "touat.mustapha001@gmail.com", "plans": [{"id": "monthly", "price": "300 DZD", "ar": "شهري", "fr": "Mensuel", "en": "Monthly", "dur_ar": "30 يوماً", "dur_fr": "30 jours", "dur_en": "30 days"}, {"id": "quarterly", "price": "750 DZD", "ar": "ربع سنوي", "fr": "Trimestriel", "en": "Quarterly", "dur_ar": "90 يوماً", "dur_fr": "90 jours", "dur_en": "90 days"}, {"id": "yearly", "price": "2,500 DZD", "ar": "سنوي", "fr": "Annuel", "en": "Yearly", "dur_ar": "365 يوماً", "dur_fr": "365 jours", "dur_en": "365 days"}, {"id": "lifetime", "price": "5,000 DZD", "ar": "مدى الحياة", "fr": "À vie", "en": "Lifetime", "dur_ar": "مرة واحدة فقط", "dur_fr": "Paiement unique", "dur_en": "Pay once, forever"}], "headline": {"ar": "اقرأ PDF و Word و Slides و Sheets — دون إنترنت وبلا إعلانات", "fr": "Lisez PDF, Word, Slides & Sheets — 100% hors ligne.", "en": "Read PDF, Word, Slides & Sheets. 100% offline. Zero ads."}, "lead": {"ar": "تشغيل فوري، حماية ضد قنابل ZIP وهجمات XXE، وضع ليلي ودافئ، وواجهة عربية/فرنسية/إنجليزية.", "fr": "Démarrage instantané, protection ZIP-bomb & XXE, modes Nuit/Sépia, AR / FR / EN.", "en": "Instant cold starts, ZIP-bomb & XXE-safe parsing, Night/Sepia modes, EN/FR/AR (RTL)."}, "features": {"ar": [["كل الصيغ في مكان واحد", "PDF و DOCX و PPTX و XLSX و CSV و MD و TXT."], ["حماية ملفات متقدمة", "فحص التوقيع السحري ومنع قنابل ZIP و XXE."], ["راحة للقراءة الليلية", "أوضاع فاتح وداكن دافئ وليلي و OLED مع تحجيم الخط."], ["بصمة ومنع التصوير", "قفل اختياري بالبصمة مع درع FLAG_SECURE."]], "fr": [["Tous les formats", "PDF, DOCX, PPTX, XLSX, CSV, MD et TXT."], ["Sécurité avancée", "Anti ZIP-bomb, path-traversal et XML XXE."], ["Confort visuel", "Modes Clair, Sépia, Sombre et OLED + taille de police."], ["Verrou & vie privée", "Verrou biométrique optionnel et FLAG_SECURE."]], "en": [["Every Format in One App", "PDF, DOCX, PPTX, XLSX, CSV, MD & TXT offline."], ["Hardened File Parsing", "Magic bytes, ZIP-bomb caps & XXE XML protection."], ["Reading Comfort", "Light, Sepia, Dark & OLED themes + live font slider."], ["Biometric & Privacy", "Opt-in fingerprint lock & FLAG_SECURE shield."]]}, "slides": {"ar": [{"k": "قارئ شامل • v1.0.0", "t": "DocVault Reader", "s": "اقرأ PDF و Word و PowerPoint و Excel و CSV و Markdown دون إنترنت.", "b": ["تشغيل فوري • صفر إعلانات • صفر رفع للسحابة", "حماية قوية من قنابل ZIP وهجمات XML XXE", "واجهة كاملة بالعربية (RTL) والفرنسية والإنجليزية"]}, {"k": "المشكلة", "t": "لماذا تزعجك تطبيقات قراءة الملفات؟", "b": ["إعلانات فيديو منبثقة لفتح ملف عقد من صفحتين فقط", "حزم مكتبية ثقيلة تطلب حسابات وتزامناً سحابياً", "ضعف الأمان عند فتح ملفات مجهولة من واتساب أو البريد", "شاشات بيضاء ساطعة متعبة للعين ليلاً"]}, {"k": "الحل", "t": "خزنة قراءة واحدة نظيفة لكل الصيغ", "b": ["عارض PDF بأوضاع فاتح ودافئ وليلي و OLED", "Word (.docx) مع العناوين والجداول وتكبير الخط", "PowerPoint (.pptx) بالتمرير الأفقي وملاحظات المتحدث", "Excel (.xlsx) و CSV بشبكة أوراق متعددة ونسخ آمن"]}, {"k": "مزايا مبنية ومختبرة", "t": "مصمم لراحة عينيك وسرعتك", "b": ["مكتبة أمثلة مدمجة من 5 صيغ للتجربة الفورية", "شريط خط، بحث داخل الملف وإشارات مرجعية", "دعم «فتح بواسطة» المباشر من تطبيقات النظام", "المفضلة وسجل القراءة ومسح الذاكرة بضغطة واحدة"]}, {"k": "الخصوصية والأمان", "t": "محصّن ضد الملفات الخبيثة", "b": ["كشف نوع الملف بالتوقيع السحري لا بالامتداد فقط", "فك ضغط محدود يمنع قنابل ZIP واجتياز المسارات", "محلل XML آمن يرفض DTD و ENTITY", "قفل اختياري بالبصمة ودرع منع تصوير الشاشة FLAG_SECURE"]}, {"k": "مجاني مقابل برو", "t": "اقرأ كل شيء بلا إعلانات.", "tbl": [["الميزة", "مجاني", "برو"], ["فتح PDF و DOCX و PPTX و XLSX", "✓", "✓"], ["بلا إعلانات وبلا سحابة", "✓", "✓"], ["حماية ZIP-bomb و XXE", "✓", "✓"], ["الأوضاع الليلية والدافئة", "متوفر", "✓"], ["دعم التحديثات ومفتاح برو", "—", "✓"]]}, {"k": "ابدأ الآن", "t": "أسعار واضحة وبلا اشتراك تلقائي", "pricing": true, "cta": "افتح DocVault Reader ← اضغط برو ← إرسال بريد للطلب مع رمز جهازك (مفتاح DV1.)."}], "fr": [{"k": "LECTEUR TOUT-EN-UN • v1.0.0", "t": "DocVault Reader", "s": "Lisez PDF, Word, PowerPoint, Excel, CSV & Markdown hors ligne.", "b": ["Lancement instantané • Zéro pub • Zéro cloud", "Protégé contre ZIP-bomb, ZIP-slip & XML XXE", "Interface complète AR (RTL), FR et EN"]}, {"k": "LE PROBLÈME", "t": "Pourquoi les lecteurs actuels agacent", "b": ["Pubs vidéo juste pour ouvrir un PDF de 2 pages", "Suites lourdes exigeant un compte cloud", "Risques sécurité sur les fichiers reçus par message", "Écrans blancs agressifs en lecture nocturne"]}, {"k": "LA SOLUTION", "t": "Un seul lecteur propre pour tous formats", "b": ["Lecteur PDF : modes Clair, Sépia, Sombre & OLED", "Word (.docx) fluide avec titres, listes et tableaux", "PowerPoint (.pptx) avec notes présentateur", "Excel (.xlsx) & CSV multi-feuilles avec copie sûre"]}, {"k": "FONCTIONNALITÉS", "t": "Conçu pour le confort de lecture", "b": ["5 documents d'exemple intégrés pour tester tout de suite", "Curseur de police, recherche locale & signets", "Support « Ouvrir avec » directement depuis Android", "Favoris, historique & vidage de cache en 1 tap"]}, {"k": "SÉCURITÉ", "t": "Blindé contre les fichiers piégés", "b": ["Détection par magic bytes (pas l'extension seule)", "Extraction ZIP bornée anti ZIP-bomb / ZIP-slip", "Parseur XML sûr bloquant DTD / ENTITY", "Verrou biométrique & bouclier FLAG_SECURE"]}, {"k": "GRATUIT VS PRO", "t": "Tout lire sans pub. Pro soutient les MAJ.", "tbl": [["Fonction", "Gratuit", "Pro"], ["PDF, DOCX, PPTX, XLSX, CSV, MD", "✓", "✓"], ["Zéro pub & zéro cloud", "✓", "✓"], ["Protection ZIP-bomb & XXE", "✓", "✓"], ["Modes Nuit / Sépia / OLED", "Inclus", "✓"], ["Licence Pro & support MAJ", "—", "✓"]]}, {"k": "COMMENCER", "t": "Formules Pro transparentes", "pricing": true, "cta": "Ouvrez DocVault Reader → Pro → Commander par e-mail (clé DV1.)."}], "en": [{"k": "ALL-IN-ONE READER • v1.0.0", "t": "DocVault Reader", "s": "Read PDF, Word, PowerPoint, Excel, CSV & Markdown — 100% offline.", "b": ["Instant cold starts • Zero ads • Zero cloud uploads", "Hardened against ZIP-bombs, ZIP-slip & XXE XML", "Full Arabic (RTL), French & English interface"]}, {"k": "THE PROBLEM", "t": "Why Document Readers Feel Broken", "b": ["Pop-up video ads just to open a 2-page PDF", "Heavy suites demanding accounts & cloud uploads", "Weak security on untrusted email/WhatsApp OOXML files", "Harsh bright white screens at night"]}, {"k": "THE SOLUTION", "t": "One Clean Vault for Every Format", "b": ["PDF viewer with Light, Sepia, Dark & OLED modes", "Reflowable Word (.docx) with headings, lists & tables", "PowerPoint (.pptx) swipeable slides + speaker notes", "Excel (.xlsx) & CSV multi-sheet grid with safe copy"]}, {"k": "BUILT & VERIFIED", "t": "Designed for Reading Comfort", "b": ["Built-in 5-format sample library to test instantly", "Font slider, in-file find & bookmark persistence", "Direct Android 'Open With' support", "Favorites, recents & 1-tap cache clearing"]}, {"k": "PRIVACY & SECURITY", "t": "Hardened Against Malicious Files", "b": ["Magic-byte detection (never trusts extension alone)", "Bounded ZIP extraction blocks ZIP-bombs & traversal", "XXE-safe XML parser rejects DTD / ENTITY", "Opt-in biometric lock + FLAG_SECURE shield"]}, {"k": "FREE VS. PRO", "t": "Read Everything Cleanly.", "tbl": [["Feature", "Free", "Pro"], ["Open PDF, DOCX, PPTX, XLSX, CSV, MD", "✓", "✓"], ["Zero ads & zero cloud uploads", "✓", "✓"], ["ZIP-bomb & XXE protection", "✓", "✓"], ["Dark / Sepia / OLED modes", "Included", "✓"], ["Pro offline key & update support", "—", "✓"]]}, {"k": "GET STARTED", "t": "Simple Transparent Pro Plans", "pricing": true, "cta": "Open DocVault Reader → Pro → Send Email to Order (DV1. key)."}]}, "ui": {"ar": {"orderBtn": "اطلب مفتاح برو عبر البريد", "downloadPptx": "تحميل PPTX", "fullscreen": "ملء الشاشة", "openDeck": "فتح العرض كاملاً", "back": "← العودة", "prev": "السابق", "next": "التالي", "featuresTitle": "أبرز المزايا", "plansTitle": "الباقات والأسعار الشفافة", "howTitle": "كيف تحصل على النسخة الكاملة (دون اشتراك تلقائي)؟", "howSteps": "<li>افتح التطبيق ← اضغط على <strong>برو</strong> ← اختر الباقة ← اضغط <strong>إرسال بريد للطلب</strong> (يُضاف رمز جهازك تلقائياً).</li><li>نرد عليك بمعلومات الدفع (RIP / بريدي موب).</li><li>بعد التأكيد نرسل لك مفتاح <strong>Ed25519</strong> خاصاً بجهازك — تفعيل فوري دون إنترنت!</li>", "privacy": "سياسة الخصوصية", "updates": "update.json", "fees": "fees_v1.json", "allApps": "كل التطبيقات", "slideHint": "اسحب أو استخدم الأسهم للتنقل بين الشرائح", "offlineBadge": "100% دون إنترنت • بلا إعلانات • بلا حساب", "bestTag": "الأفضل", "emailSub": "طلب ترخيص برو — ", "emailBody": "سلام، أرغب في تفعيل ترخيص برو لتطبيق {name}.\nالباقة: شهري / ربع سنوي / سنوي / مدى الحياة\nرمز الجهاز: (الصقه من التطبيق)\nيرجى إرسال معلومات الدفع RIP / بريدي موب.", "footerNote": "توزيع مباشر وآمن • لا إعلانات • لا خوادم سحابية"}, "fr": {"orderBtn": "Commander une clé Pro", "downloadPptx": "Télécharger PPTX", "fullscreen": "Plein écran", "openDeck": "Ouvrir en grand", "back": "← Retour", "prev": "Précédent", "next": "Suivant", "featuresTitle": "Fonctionnalités clés", "plansTitle": "Tarifs simples et transparents", "howTitle": "Comment activer la version Pro ?", "howSteps": "<li>Ouvrez l'appli → <strong>Pro</strong> → choisissez votre formule → <strong>Commander par e-mail</strong> (votre code appareil est inclus).</li><li>Nous répondons avec les coordonnées RIP / BaridiMob.</li><li>Dès confirmation, vous recevez votre clé <strong>Ed25519</strong> unique — activation 100% hors ligne !</li>", "privacy": "Confidentialité", "updates": "update.json", "fees": "fees_v1.json", "allApps": "Toutes les applis", "slideHint": "Glissez ou utilisez les flèches pour parcourir", "offlineBadge": "100% Hors ligne • Zéro pub • Sans compte", "bestTag": "TOP", "emailSub": "Demande de licence Pro — ", "emailBody": "Bonjour,\nJe souhaite activer la licence Pro pour {name}.\nFormule : Mensuel / Trimestriel / Annuel / À vie\nCode appareil : (collez depuis l'appli)\nMerci d'envoyer vos coordonnées RIP / BaridiMob.", "footerNote": "Distribution directe • Zéro pub • Zéro cloud"}, "en": {"orderBtn": "Order Pro Key by Email", "downloadPptx": "Download PPTX", "fullscreen": "Fullscreen", "openDeck": "Open Full Deck", "back": "← Back", "prev": "Prev", "next": "Next", "featuresTitle": "Key Features", "plansTitle": "Simple Transparent Plans", "howTitle": "How to Activate Pro (No Auto-Renew Traps)", "howSteps": "<li>Open the app → tap <strong>Pro</strong> → pick a plan → tap <strong>Send Email to Order</strong> (your Device Code is included automatically).</li><li>We reply with RIP / BaridiMob payment details.</li><li>Once verified, you receive your unique <strong>Ed25519</strong> offline license key!</li>", "privacy": "Privacy Policy", "updates": "update.json", "fees": "fees_v1.json", "allApps": "All Apps", "slideHint": "Swipe or use arrow keys to browse slides", "offlineBadge": "100% Offline • Zero Ads • No Account", "bestTag": "BEST", "emailSub": "Pro License Request — ", "emailBody": "Hello,\nI would like to order a Pro license for {name}.\nPlan: Monthly / Quarterly / Yearly / Lifetime\nDevice Code: (paste from app)\nPlease reply with RIP / BaridiMob payment details.", "footerNote": "Direct offline APK • Zero ads • Zero cloud"}}};
+  let LANG = localStorage.getItem('siteLang_docvault_reader') || 'ar';
+  if (!DATA.ui[LANG]) LANG = 'ar';
+  let IDX = 0;
 
-    function render() {
-      const s = DECK.slides[idx];
-      let body = '';
-      if (idx === 0) {
-        body = `<div>
-          <div class="cover-head"><img src="logo.png" alt="" /><div><div class="kicker">${esc(s.kicker)}</div><h1 class="slide-title">${esc(s.title)}</h1></div></div>
-          <p class="subtitle">${esc(s.subtitle)}</p>
-          <div class="bullets">${s.bullets.map(b => `<div class="bullet">${esc(b)}</div>`).join('')}</div>
-        </div>`;
-      } else if (s.table) {
-        const [head, ...rows] = s.table;
-        body = `<div><div class="kicker">${esc(s.kicker)}</div><h2 class="slide-title">${esc(s.title)}</h2>
-          <table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
-          <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-      } else if (s.pricing) {
-        body = `<div><div class="kicker">${esc(s.kicker)}</div><h2 class="slide-title">${esc(s.title)}</h2>
-          <div class="plans">${DECK.plans.map(([n,p,d]) => `<div class="plan ${n==='Lifetime'?'best':''}"><div class="pn">${esc(n)}</div><div class="pp">${esc(p)}</div><div class="pd">${esc(d)}</div></div>`).join('')}</div>
-          <div class="cta">${esc(s.cta)}</div></div>`;
-      } else {
-        body = `<div><div class="kicker">${esc(s.kicker)}</div><h2 class="slide-title">${esc(s.title)}</h2>
-          <div class="bullets">${s.bullets.map(b => `<div class="bullet">${esc(b)}</div>`).join('')}</div></div>`;
-      }
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-      document.getElementById('stage').innerHTML = `${body}
-        <div class="stage-foot"><span>${esc(DECK.name)} • Offline • Zero Ads</span><strong style="color:var(--accent)">${idx + 1} / ${DECK.slides.length}</strong></div>`;
+  function mailHref(lang) {
+    const u = DATA.ui[lang];
+    const sub = u.emailSub + DATA.name;
+    const body = u.emailBody.replace('{name}', DATA.name);
+    return `mailto:${DATA.email}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+  }
 
-      document.getElementById('dots').innerHTML = DECK.slides.map((_, i) =>
-        `<button class="dot ${i===idx?'active':''}" aria-label="Slide ${i+1}" onclick="go(${i})"></button>`
-      ).join('');
-      document.getElementById('prevBtn').disabled = idx === 0;
-      document.getElementById('nextBtn').disabled = idx === DECK.slides.length - 1;
+  function renderSlide() {
+    const u = DATA.ui[LANG];
+    const slides = DATA.slides[LANG];
+    const s = slides[IDX];
+    let body = '';
+    if (IDX === 0) {
+      body = `<div>
+        <div class="cover-head"><img src="logo.png" alt="" /><div><div class="kicker">${esc(s.k)}</div><div class="slide-title">${esc(s.t)}</div></div></div>
+        <p class="subtitle">${esc(s.s)}</p>
+        <div class="bullets">${s.b.map(x => `<div class="bullet">${esc(x)}</div>`).join('')}</div>
+      </div>`;
+    } else if (s.tbl) {
+      const [head, ...rows] = s.tbl;
+      body = `<div><div class="kicker">${esc(s.k)}</div><div class="slide-title">${esc(s.t)}</div>
+        <table class="cmp"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    } else if (s.pricing) {
+      body = `<div><div class="kicker">${esc(s.k)}</div><div class="slide-title">${esc(s.t)}</div>
+        <div class="plans-mini">${DATA.plans.map(p => `<div class="plan-mini ${p.id==='lifetime'?'best':''}"><div class="pn">${esc(p[LANG])}</div><div class="pp">${esc(p.price)}</div><div class="pd">${esc(p['dur_'+LANG])}</div></div>`).join('')}</div>
+        <div class="cta-box">${esc(s.cta)}</div></div>`;
+    } else {
+      body = `<div><div class="kicker">${esc(s.k)}</div><div class="slide-title">${esc(s.t)}</div>
+        <div class="bullets">${s.b.map(x => `<div class="bullet">${esc(x)}</div>`).join('')}</div></div>`;
     }
+    document.getElementById('stage').innerHTML = `${body}
+      <div class="stage-foot"><span>${esc(DATA.name)} • ${esc(u.offlineBadge)}</span><strong style="color:var(--accent);direction:ltr">${IDX + 1} / ${slides.length}</strong></div>`;
+    document.getElementById('dots').innerHTML = slides.map((_, i) =>
+      `<button class="dot ${i===IDX?'active':''}" aria-label="Slide ${i+1}" onclick="go(${i})"></button>`
+    ).join('');
+    document.getElementById('prevBtn').textContent = (LANG === 'ar' ? '→ ' : '← ') + u.prev;
+    document.getElementById('nextBtn').textContent = u.next + (LANG === 'ar' ? ' ←' : ' →');
+    document.getElementById('prevBtn').disabled = IDX === 0;
+    document.getElementById('nextBtn').disabled = IDX === slides.length - 1;
+  }
 
-    function go(i) { idx = Math.max(0, Math.min(DECK.slides.length - 1, i)); render(); }
-    document.getElementById('prevBtn').onclick = () => go(idx - 1);
-    document.getElementById('nextBtn').onclick = () => go(idx + 1);
-    document.getElementById('fsBtn').onclick = () => {
-      const el = document.getElementById('stage');
-      if (document.fullscreenElement) document.exitFullscreen();
-      else el.requestFullscreen?.();
-    };
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === ' ') go(idx + 1);
-      if (e.key === 'ArrowLeft') go(idx - 1);
-    });
-    let tx = 0;
-    const st = document.getElementById('stage');
-    st.addEventListener('touchstart', (e) => { tx = e.changedTouches[0].screenX; }, {passive:true});
-    st.addEventListener('touchend', (e) => {
-      const dx = e.changedTouches[0].screenX - tx;
-      if (dx < -45) go(idx + 1);
-      if (dx > 45) go(idx - 1);
-    }, {passive:true});
-    render();
-  </script>
+  function go(i) {
+    const max = DATA.slides[LANG].length - 1;
+    IDX = Math.max(0, Math.min(max, i));
+    renderSlide();
+  }
+
+  function setLang(lang) {
+    LANG = DATA.ui[lang] ? lang : 'ar';
+    localStorage.setItem('siteLang_docvault_reader', LANG);
+    document.documentElement.lang = LANG;
+    document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('active', b.dataset.lang === LANG));
+    const u = DATA.ui[LANG];
+    document.getElementById('dlPptx').textContent = '⬇ ' + u.downloadPptx;
+    document.getElementById('fsBtn').textContent = '⛶ ' + u.fullscreen;
+    if (document.getElementById('slideHint')) document.getElementById('slideHint').textContent = u.slideHint;
+    if (document.getElementById('orderTop')) {
+      document.getElementById('orderTop').textContent = u.orderBtn;
+      document.getElementById('orderTop').href = mailHref(LANG);
+    }
+    if (document.getElementById('openDeckBtn')) document.getElementById('openDeckBtn').textContent = '↗ ' + u.openDeck;
+    if (document.getElementById('backBtn')) document.getElementById('backBtn').textContent = u.back;
+    if (document.getElementById('heroBadge')) document.getElementById('heroBadge').textContent = u.offlineBadge;
+    if (document.getElementById('heroTitle')) document.getElementById('heroTitle').textContent = DATA.headline[LANG];
+    if (document.getElementById('heroLead')) document.getElementById('heroLead').textContent = DATA.lead[LANG];
+    if (document.getElementById('orderHero')) {
+      document.getElementById('orderHero').textContent = u.orderBtn;
+      document.getElementById('orderHero').href = mailHref(LANG);
+    }
+    if (document.getElementById('featTitle')) document.getElementById('featTitle').textContent = u.featuresTitle;
+    if (document.getElementById('featGrid')) {
+      document.getElementById('featGrid').innerHTML = DATA.features[LANG].map(([t,d]) => `<div class="card"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
+    }
+    if (document.getElementById('plansTitle')) document.getElementById('plansTitle').textContent = u.plansTitle;
+    if (document.getElementById('plansGrid')) {
+      document.getElementById('plansGrid').innerHTML = DATA.plans.map(p => `<div class="card ${p.id==='lifetime'?'best-card':''}"><h3>${esc(p[LANG])}</h3><div class="price">${esc(p.price)}</div><p>${esc(p['dur_'+LANG])}</p></div>`).join('');
+    }
+    if (document.getElementById('howTitle')) document.getElementById('howTitle').textContent = u.howTitle;
+    if (document.getElementById('howList')) document.getElementById('howList').innerHTML = u.howSteps;
+    if (document.getElementById('ftPrivacy')) document.getElementById('ftPrivacy').textContent = u.privacy;
+    if (document.getElementById('ftAllApps')) document.getElementById('ftAllApps').textContent = u.allApps;
+    if (document.getElementById('ftNote')) document.getElementById('ftNote').textContent = u.footerNote;
+    renderSlide();
+  }
+
+  document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  document.getElementById('prevBtn').onclick = () => go(IDX - 1);
+  document.getElementById('nextBtn').onclick = () => go(IDX + 1);
+  document.getElementById('fsBtn').onclick = () => {
+    const el = document.getElementById('stage');
+    if (document.fullscreenElement) document.exitFullscreen();
+    else el.requestFullscreen?.();
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') go(LANG === 'ar' ? IDX - 1 : IDX + 1);
+    if (e.key === 'ArrowLeft') go(LANG === 'ar' ? IDX + 1 : IDX - 1);
+  });
+  let tx = 0;
+  const st = document.getElementById('stage');
+  st.addEventListener('touchstart', e => { tx = e.changedTouches[0].screenX; }, {passive:true});
+  st.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].screenX - tx;
+    if (Math.abs(dx) > 45) go((dx < 0) ^ (LANG === 'ar') ? IDX + 1 : IDX - 1);
+  }, {passive:true});
+  setLang(LANG);
+    </script>
 </body>
 </html>
